@@ -1,14 +1,16 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { ArrowLeft, Eye, EyeOff, LockKeyhole, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase";
 
 export default function LoginPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const [confirmed, setConfirmed] = useState(false);
+  useEffect(() => { setConfirmed(new URLSearchParams(window.location.search).get("confirmed") === "1"); }, []);
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -68,7 +70,7 @@ export default function LoginPage() {
           <div className="auth-form-kicker">PRIVATE OFFICE ACCESS</div>
           <h2>{mode === "signin" ? "Welcome back" : "Create your access"}</h2>
           <p className="auth-intro">{mode === "signin" ? "Sign in to continue to your private office." : "Create an account to begin setting up your private office."}</p>
-          {searchParams.get("confirmed") === "1" && <div className="auth-message">Email confirmed. You can now sign in.</div>}
+          {confirmed && <div className="auth-message">Email confirmed. You can now sign in.</div>}
           {message && <div className="auth-message">{message}</div>}
           {error && <div className="auth-error" role="alert">{error}</div>}
           <form onSubmit={handleSubmit} className="auth-form">
